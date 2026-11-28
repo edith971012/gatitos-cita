@@ -202,7 +202,7 @@ export default function HomePage() {
         maxWidth: 520,
         margin: '0 auto',
         minHeight: '100dvh',
-        padding: '24px 12px 96px',
+        padding: '20px 12px 240px',
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
@@ -616,11 +616,6 @@ export default function HomePage() {
                   maxLength={120}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  onFocus={(e) => {
-                    setTimeout(() => {
-                      e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }, 250);
-                  }}
                   placeholder="Ej. Un café, helado o lo que se te antoje"
                   style={{
                     width: '100%',
