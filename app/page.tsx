@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
-const WHATSAPP_PHONE = 'TU_NUMERO_CON_LADA'; // Reemplaza con tu número, ej. '5217220000000'
+const WHATSAPP_PHONE = '5217261265622';
 
 const theme = {
   bg: '#f5effd',
