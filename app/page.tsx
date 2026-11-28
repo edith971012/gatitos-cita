@@ -62,6 +62,13 @@ function isValidIdea(text: string): boolean {
   if (clean.length < 3) return false;
   if (/^(dfg|asd|qwerty|test|prueba|gfh|jkl|zxc)+$/i.test(clean)) return false;
   if (/^([a-z]{2,4})\1+$/i.test(clean.replace(/\s+/g, ''))) return false;
+  if (/^[bcdfghjklmnpqrstvwxyz]{4,}$/i.test(clean)) return false;
+  if (!/\s/.test(clean) && clean.length >= 6) {
+    const vowels = (clean.match(/[aeiouáéíóúü]/gi) ?? []).length;
+    const ratio = vowels / clean.length;
+    if (ratio < 0.28 || ratio > 0.72) return false;
+    if (!/[a-z]/.test(clean.slice(1))) return false;
+  }
   return true;
 }
 
@@ -135,8 +142,8 @@ export default function HomePage() {
   function buildWhatsappMessage() {
     const fechaTexto = answers[2] ?? 'ese día';
     const cleanNote = note.trim();
-    const extra = isValidIdea(cleanNote) ? ` — y se me antoja: ${cleanNote}` : '';
-    return `¡Sí acepto! Me late el ${fechaTexto}${extra} ✨💜`;
+    const extra = isValidIdea(cleanNote) ? `\nMe gustaría: ${cleanNote}` : '';
+    return `¡Sí acepto! Nos vemos el ${fechaTexto} ✨💜${extra}`;
   }
 
   function getWhatsappUrl() {
@@ -625,7 +632,7 @@ export default function HomePage() {
                   htmlFor="cita-nota"
                   style={{ fontFamily: 'Fira Code, monospace', fontSize: 11, color: '#4b5563', textAlign: 'left', fontWeight: 600 }}
                 >
-                  Idea o antojo (opcional):
+                  ¿Se te antoja algo en especial? (opcional)
                 </label>
                 <input
                   id="cita-nota"
@@ -1026,7 +1033,7 @@ export default function HomePage() {
                   💡
                 </span>
                 <span className="s-label" style={{ fontFamily: 'Fira Code, monospace', fontSize: 10, color: '#4b5563', flexShrink: 0, fontWeight: 600 }}>
-                  idea://
+                  antojo://
                 </span>
                 <span className="s-value" style={{ fontWeight: 700, fontSize: 12, color: '#1f1b24', flex: 1, wordBreak: 'break-word' }}>
                   {note.trim()}
@@ -1057,6 +1064,17 @@ export default function HomePage() {
             <div className="q-text" style={{ fontSize: 18, lineHeight: 1.35, fontWeight: 800, color: '#1f1b24' }}>
               Entonces... ¿quieres tener una cita conmigo?
             </div>
+            <p
+              style={{
+                fontSize: 12,
+                color: '#6b7280',
+                fontWeight: 600,
+                marginTop: 8,
+                marginBottom: 0,
+              }}
+            >
+              ¿Segura? Todavía puedes decir que no, sin compromiso 😉
+            </p>
           </div>
 
           <button
@@ -1107,11 +1125,33 @@ export default function HomePage() {
               ¡Cita confirmada!
             </h3>
             <p style={{ fontSize: 12, color: '#065f46', fontWeight: 600, lineHeight: 1.45 }}>
-              Ya quedó apartada esa fecha; descarga tu PDF o envía el mensaje por WhatsApp.
+              Ya quedó apartada esa fecha; envía el mensaje por WhatsApp o descarga tu PDF.
             </p>
           </div>
 
           <div style={{ display: showFinale ? 'flex' : 'none', gap: 8, marginTop: 12, flexDirection: 'column' }}>
+            <a
+              href={getWhatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                width: '100%',
+                background: '#16a34a',
+                color: 'white',
+                textDecoration: 'none',
+                borderRadius: theme.radiusSm,
+                padding: '13px 16px',
+                fontWeight: 800,
+                fontSize: 13,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                boxSizing: 'border-box',
+              }}
+            >
+              📲 Enviar mensaje por WhatsApp
+            </a>
             <button
               type="button"
               onClick={downloadPDF}
@@ -1135,28 +1175,6 @@ export default function HomePage() {
             >
               {downloadingPdf ? '⏳ Generando PDF...' : '📄 Descargar PDF'}
             </button>
-            <a
-              href={getWhatsappUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                width: '100%',
-                background: '#16a34a',
-                color: 'white',
-                textDecoration: 'none',
-                borderRadius: theme.radiusSm,
-                padding: '13px 16px',
-                fontWeight: 800,
-                fontSize: 13,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                boxSizing: 'border-box',
-              }}
-            >
-              📲 Enviar mensaje por WhatsApp
-            </a>
             <button
               type="button"
               onClick={copyConfirmationText}
@@ -1202,7 +1220,7 @@ export default function HomePage() {
                 </div>
                 {isValidIdea(note) && (
                   <div style={{ padding: '12px 14px', background: '#f9fafb' }}>
-                    <span style={{ fontSize: 10, color: '#4b5563' }}>💡 idea:// </span>
+                    <span style={{ fontSize: 10, color: '#4b5563' }}>💡 antojo:// </span>
                     <span style={{ fontSize: 11, fontWeight: 700 }}>{note.trim()}</span>
                   </div>
                 )}
