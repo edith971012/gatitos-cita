@@ -45,11 +45,32 @@ function formatNaturalTime(hour24: number, minute: number): string {
   return `${hour24 - 12}${minStr} de la noche`;
 }
 
+function formatNaturalDate(date: Date): string {
+  const dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const meses = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+  const diaSemana = dias[date.getDay()];
+  const diaNum = date.getDate();
+  const mes = meses[date.getMonth()];
+  return `${diaSemana} ${diaNum} de ${mes}`;
+}
+
+function isValidIdea(text: string): boolean {
+  const clean = text.trim();
+  if (clean.length < 3) return false;
+  if (/^(dfg|asd|qwerty|test|prueba|gfh|jkl|zxc)+$/i.test(clean)) return false;
+  if (/^([a-z]{2,4})\1+$/i.test(clean.replace(/\s+/g, ''))) return false;
+  return true;
+}
+
 export default function HomePage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>(initialAns);
   const [note, setNote] = useState('');
   const [copiedMsg, setCopiedMsg] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [noAttempts, setNoAttempts] = useState(0);
   const [showNoMsg, setShowNoMsg] = useState(false);
   const [pickError, setPickError] = useState<Record<number, boolean>>({});
@@ -106,32 +127,26 @@ export default function HomePage() {
       return;
     }
     setPickError((prev) => ({ ...prev, 2: false }));
-    const day = selectedDate.getDate().toString().padStart(2, '0');
-    const month = (selectedDate.getMonth() + 1).toString().padStart(2, '0');
-    const year = selectedDate.getFullYear();
-    setAnswers((prev) => ({ ...prev, 2: `${day}/${month}/${year} a las ${selectedTime}` }));
+    const fechaNatural = formatNaturalDate(selectedDate);
+    setAnswers((prev) => ({ ...prev, 2: `${fechaNatural} a las ${selectedTime}` }));
     setCurrentStep(7);
   }
 
   function buildWhatsappMessage() {
     const fechaTexto = answers[2] ?? 'ese día';
     const cleanNote = note.trim();
-    const hasRealIdea =
-      cleanNote.length > 0 && !/^(dfg|asd|qwerty|test|prueba)+$/i.test(cleanNote);
-    const extra = hasRealIdea ? ` (idea: ${cleanNote})` : '';
+    const extra = isValidIdea(cleanNote) ? ` — y se me antoja: ${cleanNote}` : '';
     return `¡Sí acepto! Me late el ${fechaTexto}${extra} ✨💜`;
   }
 
   function getWhatsappUrl() {
     const cleanPhone = WHATSAPP_PHONE.replace(/\D/g, '');
     const encodedText = encodeURIComponent(buildWhatsappMessage());
-    return `https://wa.me/${cleanPhone}?text=${encodedText}`;
+    return `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodedText}`;
   }
 
   function celebrate() {
     setShowFinale(true);
-    const url = getWhatsappUrl();
-    window.location.href = url;
   }
 
   async function copyConfirmationText() {
@@ -146,8 +161,9 @@ export default function HomePage() {
   }
 
   async function downloadPDF() {
-    const element = document.getElementById('pdf-confirmation');
-    if (!element) return;
+    const element = pdfContentRef.current;
+    if (!element || downloadingPdf) return;
+    setDownloadingPdf(true);
     try {
       const canvas = await html2canvas(element, {
         scale: 2,
@@ -162,6 +178,8 @@ export default function HomePage() {
       pdf.save('cita-confirmada.pdf');
     } catch (error) {
       console.error('Error generating PDF:', error);
+    } finally {
+      setDownloadingPdf(false);
     }
   }
 
@@ -321,18 +339,6 @@ export default function HomePage() {
               style={{ fontSize: 14, fontWeight: 700, color: theme.primaryDark, lineHeight: 1.4 }}
             >
               Antes de responder... ¡responde esto primero! 🥺
-              <small
-                style={{
-                  display: 'block',
-                  fontSize: 11,
-                  fontFamily: 'Fira Code, monospace',
-                  color: '#4c1d95',
-                  fontWeight: 500,
-                  marginTop: 4,
-                }}
-              >
-                {/* elige un día y hora para continuar */}
-              </small>
             </div>
           </div>
           <button
@@ -579,10 +585,8 @@ export default function HomePage() {
                     boxSizing: 'border-box',
                   }}
                 >
-                  <span>
-                    {selectedDate
-                      ? `${selectedDate.getDate().toString().padStart(2, '0')}/${(selectedDate.getMonth() + 1).toString().padStart(2, '0')}/${selectedDate.getFullYear()}`
-                      : 'Selecciona una fecha'}
+                  <span style={{ textTransform: 'capitalize' }}>
+                    {selectedDate ? formatNaturalDate(selectedDate) : 'Selecciona una fecha'}
                   </span>
                   <span style={{ fontSize: 18 }}>📅</span>
                 </button>
@@ -680,7 +684,7 @@ export default function HomePage() {
                   >
                     ←
                   </button>
-                  <span style={{ fontWeight: 800, fontSize: 14, color: theme.primaryDark }}>
+                  <span style={{ fontWeight: 800, fontSize: 14, color: theme.primaryDark, textTransform: 'capitalize' }}>
                     {tempDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
                   </span>
                   <button
@@ -1003,7 +1007,7 @@ export default function HomePage() {
                 alignItems: 'center',
                 padding: '12px',
                 gap: 8,
-                borderBottom: note.trim() ? `1px solid ${theme.border}` : 'none',
+                borderBottom: isValidIdea(note) ? `1px solid ${theme.border}` : 'none',
               }}
             >
               <span className="s-icon" style={{ fontSize: 16, flexShrink: 0, width: 24, textAlign: 'center' }}>
@@ -1016,7 +1020,7 @@ export default function HomePage() {
                 {answers[2] ?? '—'}
               </span>
             </div>
-            {note.trim() && (
+            {isValidIdea(note) && (
               <div className="summary-row" style={{ display: 'flex', alignItems: 'center', padding: '12px', gap: 8, background: theme.bg }}>
                 <span className="s-icon" style={{ fontSize: 16, flexShrink: 0, width: 24, textAlign: 'center' }}>
                   💡
@@ -1103,13 +1107,37 @@ export default function HomePage() {
               ¡Cita confirmada!
             </h3>
             <p style={{ fontSize: 12, color: '#065f46', fontWeight: 600, lineHeight: 1.45 }}>
-              Ya quedó apartada esa fecha; avísame si te acomoda mejor otro horario.
+              Ya quedó apartada esa fecha; descarga tu PDF o envía el mensaje por WhatsApp.
             </p>
           </div>
 
           <div style={{ display: showFinale ? 'flex' : 'none', gap: 8, marginTop: 12, flexDirection: 'column' }}>
+            <button
+              type="button"
+              onClick={downloadPDF}
+              disabled={downloadingPdf}
+              style={{
+                width: '100%',
+                background: theme.primary,
+                color: 'white',
+                border: 'none',
+                borderRadius: theme.radiusSm,
+                padding: '13px 16px',
+                fontWeight: 800,
+                fontSize: 13,
+                cursor: downloadingPdf ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                opacity: downloadingPdf ? 0.75 : 1,
+              }}
+            >
+              {downloadingPdf ? '⏳ Generando PDF...' : '📄 Descargar PDF'}
+            </button>
             <a
               href={getWhatsappUrl()}
+              target="_blank"
               rel="noopener noreferrer"
               style={{
                 width: '100%',
@@ -1127,7 +1155,7 @@ export default function HomePage() {
                 boxSizing: 'border-box',
               }}
             >
-              📲 Enviar a mi WhatsApp
+              📲 Enviar mensaje por WhatsApp
             </a>
             <button
               type="button"
@@ -1150,27 +1178,6 @@ export default function HomePage() {
             >
               {copiedMsg ? '✓ Mensaje copiado' : '💬 Copiar para chat'}
             </button>
-            <button
-              type="button"
-              onClick={downloadPDF}
-              style={{
-                width: '100%',
-                background: theme.primary,
-                color: 'white',
-                border: 'none',
-                borderRadius: theme.radiusSm,
-                padding: '13px 16px',
-                fontWeight: 800,
-                fontSize: 13,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-              }}
-            >
-              📄 Descargar PDF
-            </button>
           </div>
 
           <div ref={floatCatsContainer} />
@@ -1189,11 +1196,11 @@ export default function HomePage() {
                 <div style={{ background: '#f3e8ff', padding: '10px 14px', fontWeight: 800, fontSize: 11, color: '#7c3aed' }}>
                   📋 Resumen de tu cita
                 </div>
-                <div style={{ padding: '12px 14px', borderBottom: note.trim() ? '1px solid #e5e7eb' : 'none' }}>
+                <div style={{ padding: '12px 14px', borderBottom: isValidIdea(note) ? '1px solid #e5e7eb' : 'none' }}>
                   <span style={{ fontSize: 10, color: '#4b5563' }}>📅 cita:// </span>
                   <span style={{ fontSize: 11, fontWeight: 700 }}>{answers[2] ?? '—'}</span>
                 </div>
-                {note.trim() && (
+                {isValidIdea(note) && (
                   <div style={{ padding: '12px 14px', background: '#f9fafb' }}>
                     <span style={{ fontSize: 10, color: '#4b5563' }}>💡 idea:// </span>
                     <span style={{ fontSize: 11, fontWeight: 700 }}>{note.trim()}</span>
