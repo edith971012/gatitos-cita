@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
+const WHATSAPP_PHONE = 'TU_NUMERO_CON_LADA'; // Reemplaza con tu número, ej. '5217220000000'
+
 const theme = {
   bg: '#f5effd',
   card: '#ffffff',
@@ -111,18 +113,29 @@ export default function HomePage() {
     setCurrentStep(7);
   }
 
-  function celebrate() {
-    setShowFinale(true);
-  }
-
-  async function copyConfirmationText() {
+  function buildWhatsappMessage() {
     const fechaTexto = answers[2] ?? 'ese día';
     const cleanNote = note.trim();
     const hasRealIdea =
       cleanNote.length > 0 && !/^(dfg|asd|qwerty|test|prueba)+$/i.test(cleanNote);
-    const extra = hasRealIdea ? ` — idea: ${cleanNote}` : '';
-    const mensaje = `Listo, me late el ${fechaTexto}${extra} ✨💜`;
+    const extra = hasRealIdea ? ` (idea: ${cleanNote})` : '';
+    return `¡Sí acepto! Me late el ${fechaTexto}${extra} ✨💜`;
+  }
 
+  function getWhatsappUrl() {
+    const cleanPhone = WHATSAPP_PHONE.replace(/\D/g, '');
+    const encodedText = encodeURIComponent(buildWhatsappMessage());
+    return `https://wa.me/${cleanPhone}?text=${encodedText}`;
+  }
+
+  function celebrate() {
+    setShowFinale(true);
+    const url = getWhatsappUrl();
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  async function copyConfirmationText() {
+    const mensaje = buildWhatsappMessage();
     try {
       await navigator.clipboard.writeText(mensaje);
       setCopiedMsg(true);
@@ -1095,6 +1108,28 @@ export default function HomePage() {
           </div>
 
           <div style={{ display: showFinale ? 'flex' : 'none', gap: 8, marginTop: 12, flexDirection: 'column' }}>
+            <a
+              href={getWhatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                width: '100%',
+                background: '#16a34a',
+                color: 'white',
+                textDecoration: 'none',
+                borderRadius: theme.radiusSm,
+                padding: '13px 16px',
+                fontWeight: 800,
+                fontSize: 13,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                boxSizing: 'border-box',
+              }}
+            >
+              📲 Abrir WhatsApp con mi número
+            </a>
             <button
               type="button"
               onClick={copyConfirmationText}
