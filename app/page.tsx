@@ -202,9 +202,9 @@ export default function HomePage() {
         maxWidth: 520,
         margin: '0 auto',
         minHeight: '100dvh',
-        padding: '16px 12px',
+        padding: '24px 12px 96px',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
         backgroundColor: theme.bg,
         overflowX: 'clip',
@@ -616,6 +616,11 @@ export default function HomePage() {
                   maxLength={120}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
+                  onFocus={(e) => {
+                    setTimeout(() => {
+                      e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 250);
+                  }}
                   placeholder="Ej. Un café, helado o lo que se te antoje"
                   style={{
                     width: '100%',
@@ -623,7 +628,7 @@ export default function HomePage() {
                     background: '#ffffff',
                     border: '2px solid #d1d5db',
                     borderRadius: theme.radiusSm,
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: 600,
                     color: '#1f1b24',
                     outline: 'none',
