@@ -60,14 +60,12 @@ function formatNaturalDate(date: Date): string {
 function isValidIdea(text: string): boolean {
   const clean = text.trim();
   if (clean.length < 3) return false;
+  if (!/[aeiouáéíóúü]/i.test(clean)) return false;
   if (/^(dfg|asd|qwerty|test|prueba|gfh|jkl|zxc)+$/i.test(clean)) return false;
   if (/^([a-z]{2,4})\1+$/i.test(clean.replace(/\s+/g, ''))) return false;
-  if (/^[bcdfghjklmnpqrstvwxyz]{4,}$/i.test(clean)) return false;
   if (!/\s/.test(clean) && clean.length >= 6) {
     const vowels = (clean.match(/[aeiouáéíóúü]/gi) ?? []).length;
-    const ratio = vowels / clean.length;
-    if (ratio < 0.28 || ratio > 0.72) return false;
-    if (!/[a-z]/.test(clean.slice(1))) return false;
+    if (vowels / clean.length < 0.28) return false;
   }
   return true;
 }
@@ -154,6 +152,7 @@ export default function HomePage() {
 
   function celebrate() {
     setShowFinale(true);
+    window.location.href = getWhatsappUrl();
   }
 
   async function copyConfirmationText() {
@@ -1132,7 +1131,6 @@ export default function HomePage() {
           <div style={{ display: showFinale ? 'flex' : 'none', gap: 8, marginTop: 12, flexDirection: 'column' }}>
             <a
               href={getWhatsappUrl()}
-              target="_blank"
               rel="noopener noreferrer"
               style={{
                 width: '100%',
