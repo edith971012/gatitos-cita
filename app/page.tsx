@@ -131,7 +131,7 @@ export default function HomePage() {
   function celebrate() {
     setShowFinale(true);
     const url = getWhatsappUrl();
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.location.href = url;
   }
 
   async function copyConfirmationText() {
@@ -1110,7 +1110,6 @@ export default function HomePage() {
           <div style={{ display: showFinale ? 'flex' : 'none', gap: 8, marginTop: 12, flexDirection: 'column' }}>
             <a
               href={getWhatsappUrl()}
-              target="_blank"
               rel="noopener noreferrer"
               style={{
                 width: '100%',
@@ -1128,7 +1127,7 @@ export default function HomePage() {
                 boxSizing: 'border-box',
               }}
             >
-              📲 Abrir WhatsApp con mi número
+              📲 Enviar a mi WhatsApp
             </a>
             <button
               type="button"
