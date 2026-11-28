@@ -86,10 +86,11 @@ export default function HomePage() {
     const parent = btnNo?.parentElement;
     if (!btnNo || !parent) return;
 
-    const maxX = Math.max(parent.clientWidth - btnNo.offsetWidth - 16, 20);
-    const maxY = Math.max(parent.clientHeight - btnNo.offsetHeight, 40);
-    const left = Math.random() * maxX;
-    const top = Math.random() * maxY;
+    const padSide = 12;
+    const maxX = Math.max(parent.clientWidth - btnNo.offsetWidth - padSide * 2, 16);
+    const maxY = Math.max(parent.clientHeight - btnNo.offsetHeight - 12, 24);
+    const left = padSide + Math.random() * maxX;
+    const top = 6 + Math.random() * maxY;
 
     setSelectedPosition({
       left: `${Math.round(left)}px`,
@@ -158,7 +159,7 @@ export default function HomePage() {
         const img = document.createElement('img');
         img.className = 'float-cat';
         img.src = floatCatSrcs[Math.floor(Math.random() * floatCatSrcs.length)];
-        img.style.left = `${Math.random() * 90}%`;
+        img.style.left = `${Math.random() * 88}%`;
         img.style.animationDuration = `${3 + Math.random() * 4}s`;
         if (floatCatsContainer.current) {
           floatCatsContainer.current.appendChild(img);
@@ -170,24 +171,26 @@ export default function HomePage() {
 
   const noButtonStyles = useMemo(() => {
     if (noAttempts === 0) return {};
-    const size = Math.max(14 - noAttempts, 9);
-    const pad = Math.max(10 - noAttempts * 1.5, 4);
+    const size = Math.max(14 - noAttempts, 10);
+    const padY = Math.max(9 - noAttempts, 5);
+    const padX = Math.max(18 - noAttempts * 2, 12);
     return {
       position: 'absolute' as const,
       left: selectedPosition?.left ?? 'auto',
       top: selectedPosition?.top ?? 'auto',
       fontSize: `${size}px`,
-      padding: `${pad}px ${Math.max(20 - noAttempts * 2, 10)}px`,
+      padding: `${padY}px ${padX}px`,
     };
   }, [noAttempts, selectedPosition]);
 
   const yesButtonStyles = useMemo(() => {
     if (noAttempts === 0) return {};
-    const size = Math.min(18 + noAttempts * 3, 34);
-    const pad = Math.min(14 + noAttempts * 2, 24);
+    const size = Math.min(18 + noAttempts * 2, 28);
+    const padY = Math.min(13 + noAttempts * 2, 18);
+    const padX = Math.min(28 + noAttempts * 3, 42);
     return {
       fontSize: `${size}px`,
-      padding: `${pad}px ${Math.min(pad + 18, 48)}px`,
+      padding: `${padY}px ${padX}px`,
     };
   }, [noAttempts]);
 
@@ -196,24 +199,26 @@ export default function HomePage() {
       className="app"
       style={{
         width: '100%',
-        maxWidth: 560,
+        maxWidth: 520,
         margin: '0 auto',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         padding: '16px 12px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: theme.bg,
+        overflowX: 'clip',
+        boxSizing: 'border-box',
       }}
     >
-      <div style={{ width: '100%' }}>
-        <div className="header" style={{ textAlign: 'center', marginBottom: 20 }}>
+      <div style={{ width: '100%', boxSizing: 'border-box' }}>
+        <div className="header" style={{ textAlign: 'center', marginBottom: 18 }}>
           <div
             style={{
-              width: 104,
-              height: 104,
+              width: 92,
+              height: 92,
               margin: '0 auto 12px',
-              borderRadius: 24,
+              borderRadius: 22,
               background: 'linear-gradient(135deg, #f3e8ff 0%, #fce7f3 100%)',
               border: '2px solid rgba(124, 58, 237, 0.2)',
               display: 'flex',
@@ -223,8 +228,8 @@ export default function HomePage() {
             }}
           >
             <svg
-              width="68"
-              height="68"
+              width="60"
+              height="60"
               viewBox="0 0 80 80"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -259,13 +264,13 @@ export default function HomePage() {
           </div>
           <h1
             style={{
-              fontSize: 22,
+              fontSize: 21,
               fontWeight: 900,
               background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})`,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
-              lineHeight: 1.2,
+              lineHeight: 1.25,
             }}
           >
             ¿Quieres tener una cita conmigo?
@@ -283,18 +288,19 @@ export default function HomePage() {
               background: theme.primaryLight,
               border: '2px solid rgba(124,58,237,0.22)',
               borderRadius: theme.radius,
-              padding: '14px 16px',
+              padding: '14px',
               display: 'flex',
               gap: 12,
               alignItems: 'center',
               marginBottom: 16,
+              boxSizing: 'border-box',
             }}
           >
             <span className="plea-emoji" style={{ flexShrink: 0 }}>
               <img
                 src="/memes/gatito2.png"
                 alt="Emoji gato"
-                style={{ width: 56, height: 56, borderRadius: 12, objectFit: 'cover' }}
+                style={{ width: 54, height: 54, borderRadius: 12, objectFit: 'cover', display: 'block' }}
               />
             </span>
             <div
@@ -325,12 +331,12 @@ export default function HomePage() {
               color: 'white',
               border: 'none',
               borderRadius: theme.radiusSm,
-              padding: '14px 20px',
+              padding: '15px 18px',
               fontFamily: 'Nunito, sans-serif',
               fontSize: 14,
               fontWeight: 800,
               cursor: 'pointer',
-              letterSpacing: 0.5,
+              letterSpacing: 0.4,
               boxShadow: '0 4px 12px rgba(124,58,237,0.3)',
             }}
             onClick={() => go(0, 1)}
@@ -346,16 +352,17 @@ export default function HomePage() {
               background: theme.card,
               borderRadius: theme.radius,
               boxShadow: theme.shadow,
-              padding: 16,
+              padding: '16px 14px',
               marginBottom: 16,
               border: `1px solid ${theme.border}`,
               textAlign: 'center',
+              boxSizing: 'border-box',
             }}
           >
             <div
               style={{
                 display: 'flex',
-                gap: 6,
+                gap: 8,
                 justifyContent: 'center',
                 flexWrap: 'wrap',
                 marginBottom: 12,
@@ -368,17 +375,18 @@ export default function HomePage() {
                   alt={`Imagen ${index + 1}`}
                   style={{
                     width: '30%',
-                    maxWidth: 90,
+                    maxWidth: 84,
                     height: 'auto',
                     borderRadius: 12,
                     objectFit: 'cover',
+                    display: 'block',
                   }}
                 />
               ))}
             </div>
             <div
               className="q-text"
-              style={{ fontSize: 18, fontWeight: 800, color: '#1f1b24', lineHeight: 1.4, marginBottom: 16 }}
+              style={{ fontSize: 18, fontWeight: 800, color: '#1f1b24', lineHeight: 1.35, marginBottom: 14 }}
             >
               ¿Quieres tener una cita conmigo? 🥺💕
             </div>
@@ -389,9 +397,13 @@ export default function HomePage() {
                 justifyContent: 'center',
                 alignItems: 'center',
                 gap: 12,
-                minHeight: 110,
+                minHeight: 150,
                 position: 'relative',
-                padding: '8px 0',
+                padding: '10px',
+                borderRadius: theme.radiusSm,
+                background: '#faf7ff',
+                overflow: 'hidden',
+                boxSizing: 'border-box',
               }}
             >
               <button
@@ -400,7 +412,7 @@ export default function HomePage() {
                 className="btn-next"
                 style={{
                   fontSize: 16,
-                  padding: '12px 32px',
+                  padding: '12px 28px',
                   borderRadius: 999,
                   background: `linear-gradient(135deg, ${theme.primary}, ${theme.accent})`,
                   color: 'white',
@@ -424,7 +436,7 @@ export default function HomePage() {
                   type="button"
                   className="btn-next"
                   style={{
-                    fontSize: 12,
+                    fontSize: 13,
                     padding: '10px 20px',
                     borderRadius: 999,
                     background: '#e5e7eb',
@@ -432,7 +444,7 @@ export default function HomePage() {
                     border: '1px solid #d1d5db',
                     cursor: 'pointer',
                     boxShadow: '0 4px 10px rgba(31,41,55,0.08)',
-                    transition: 'all 0.2s ease',
+                    transition: 'all 0.18s ease',
                     position: noAttempts === 0 ? 'relative' : 'absolute',
                     left: noAttempts === 0 ? undefined : selectedPosition?.left,
                     top: noAttempts === 0 ? undefined : selectedPosition?.top,
@@ -440,7 +452,11 @@ export default function HomePage() {
                     ...noButtonStyles,
                   }}
                   onMouseOver={escapeNo}
-                  onTouchStart={escapeNo}
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    escapeNo();
+                  }}
+                  onClick={escapeNo}
                 >
                   No
                 </button>
@@ -453,7 +469,7 @@ export default function HomePage() {
                 display: showNoMsg ? 'block' : 'none',
                 marginTop: 10,
                 fontFamily: 'Fira Code, monospace',
-                fontSize: 10,
+                fontSize: 11,
                 color: '#be185d',
                 fontWeight: 500,
               }}
@@ -472,10 +488,11 @@ export default function HomePage() {
               background: theme.card,
               borderRadius: theme.radius,
               boxShadow: theme.shadow,
-              padding: 16,
+              padding: '16px 14px',
               marginBottom: 16,
               border: `1px solid ${theme.border}`,
               textAlign: 'center',
+              boxSizing: 'border-box',
             }}
           >
             <div
@@ -483,6 +500,7 @@ export default function HomePage() {
                 display: 'flex',
                 gap: 8,
                 justifyContent: 'center',
+                alignItems: 'center',
                 flexWrap: 'wrap',
                 marginBottom: 12,
               }}
@@ -490,12 +508,12 @@ export default function HomePage() {
               <img
                 src={catImagesStep2[0]}
                 alt="Corgi"
-                style={{ marginTop: 10, height: 80, width: 'auto', borderRadius: 12, objectFit: 'cover' }}
+                style={{ height: 76, width: 'auto', borderRadius: 12, objectFit: 'cover', display: 'block' }}
               />
               <img
                 src={catImagesStep2[1]}
                 alt="Gatito emocionado"
-                style={{ marginTop: -10, height: 120, width: 90, borderRadius: 12, objectFit: 'cover' }}
+                style={{ height: 104, width: 82, borderRadius: 12, objectFit: 'cover', display: 'block' }}
               />
             </div>
             <span
@@ -508,7 +526,7 @@ export default function HomePage() {
                 padding: '3px 8px',
                 borderRadius: 100,
                 display: 'inline-block',
-                marginBottom: 10,
+                marginBottom: 8,
                 fontWeight: 600,
               }}
             >
@@ -516,12 +534,12 @@ export default function HomePage() {
             </span>
             <div
               className="q-text"
-              style={{ fontSize: 16, fontWeight: 800, color: '#1f1b24', lineHeight: 1.4, marginTop: 8, marginBottom: 16 }}
+              style={{ fontSize: 16, fontWeight: 800, color: '#1f1b24', lineHeight: 1.4, marginTop: 4, marginBottom: 14 }}
             >
               ¿Cuándo estás disponible? 📅
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'stretch' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'stretch' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <label style={{ fontFamily: 'Fira Code, monospace', fontSize: 11, color: '#4b5563', textAlign: 'left', fontWeight: 600 }}>
                   Fecha:
@@ -534,17 +552,18 @@ export default function HomePage() {
                   }}
                   style={{
                     width: '100%',
-                    padding: '14px 16px',
+                    padding: '14px',
                     background: selectedDate ? `linear-gradient(135deg, ${theme.primaryLight}, #fff)` : theme.bg,
                     border: `2px solid ${selectedDate ? theme.primary : '#d1d5db'}`,
                     borderRadius: theme.radiusSm,
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: 700,
                     color: selectedDate ? theme.primaryDark : '#4b5563',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    boxSizing: 'border-box',
                   }}
                 >
                   <span>
@@ -565,17 +584,18 @@ export default function HomePage() {
                   onClick={() => setShowPicker('time')}
                   style={{
                     width: '100%',
-                    padding: '14px 16px',
+                    padding: '14px',
                     background: selectedTime ? `linear-gradient(135deg, ${theme.primaryLight}, #fff)` : theme.bg,
                     border: `2px solid ${selectedTime ? theme.primary : '#d1d5db'}`,
                     borderRadius: theme.radiusSm,
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: 700,
                     color: selectedTime ? theme.primaryDark : '#4b5563',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    boxSizing: 'border-box',
                   }}
                 >
                   <span>{selectedTime || 'Selecciona una hora'}</span>
@@ -603,10 +623,11 @@ export default function HomePage() {
                     background: '#ffffff',
                     border: '2px solid #d1d5db',
                     borderRadius: theme.radiusSm,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: 600,
                     color: '#1f1b24',
                     outline: 'none',
+                    boxSizing: 'border-box',
                   }}
                 />
               </div>
@@ -615,12 +636,13 @@ export default function HomePage() {
             {showPicker === 'date' && (
               <div
                 style={{
-                  marginTop: 16,
+                  marginTop: 14,
                   background: theme.card,
                   border: `2px solid ${theme.primary}`,
                   borderRadius: theme.radius,
-                  padding: 16,
+                  padding: 14,
                   boxShadow: theme.shadowLg,
+                  boxSizing: 'border-box',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -632,12 +654,14 @@ export default function HomePage() {
                       setTempDate(d);
                     }}
                     style={{
-                      width: 36,
-                      height: 36,
+                      width: 38,
+                      height: 38,
                       borderRadius: '50%',
                       background: theme.primaryLight,
+                      color: theme.primaryDark,
                       border: 'none',
                       fontSize: 16,
+                      fontWeight: 800,
                       cursor: 'pointer',
                     }}
                   >
@@ -654,26 +678,28 @@ export default function HomePage() {
                       setTempDate(d);
                     }}
                     style={{
-                      width: 36,
-                      height: 36,
+                      width: 38,
+                      height: 38,
                       borderRadius: '50%',
                       background: theme.primaryLight,
+                      color: theme.primaryDark,
                       border: 'none',
                       fontSize: 16,
+                      fontWeight: 800,
                       cursor: 'pointer',
                     }}
                   >
                     →
                   </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 6 }}>
                   {['D', 'L', 'M', 'X', 'J', 'V', 'S'].map((d) => (
-                    <div key={d} style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, color: '#4b5563', padding: '4px 0' }}>
+                    <div key={d} style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, color: '#4b5563', padding: '4px 0' }}>
                       {d}
                     </div>
                   ))}
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, justifyItems: 'center' }}>
                   {(() => {
                     const firstDay = new Date(tempDate.getFullYear(), tempDate.getMonth(), 1).getDay();
                     const daysInMonth = new Date(tempDate.getFullYear(), tempDate.getMonth() + 1, 0).getDate();
@@ -699,8 +725,8 @@ export default function HomePage() {
                           }}
                           disabled={isPast}
                           style={{
-                            width: 32,
-                            height: 32,
+                            width: 34,
+                            height: 34,
                             borderRadius: '50%',
                             border: 'none',
                             background: isSelected ? theme.primary : isPast ? theme.bg : 'transparent',
@@ -724,7 +750,7 @@ export default function HomePage() {
                   style={{
                     marginTop: 12,
                     width: '100%',
-                    padding: '10px',
+                    padding: '11px',
                     background: theme.primary,
                     color: 'white',
                     border: 'none',
@@ -742,21 +768,23 @@ export default function HomePage() {
             {showPicker === 'time' && (
               <div
                 style={{
-                  marginTop: 16,
+                  marginTop: 14,
                   background: theme.card,
                   border: `2px solid ${theme.accent}`,
                   borderRadius: theme.radius,
-                  padding: 20,
+                  padding: '16px 14px',
                   boxShadow: theme.shadowLg,
+                  boxSizing: 'border-box',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                   <button
                     type="button"
                     onClick={() => setTempHour((h) => (h - 1 + 24) % 24)}
                     style={{
-                      width: 40,
-                      height: 40,
+                      width: 42,
+                      height: 42,
+                      flexShrink: 0,
                       borderRadius: '50%',
                       background: theme.accentLight,
                       color: '#9d174d',
@@ -770,15 +798,16 @@ export default function HomePage() {
                   >
                     -
                   </button>
-                  <div style={{ fontSize: 20, fontWeight: 900, color: theme.primaryDark, lineHeight: 1.25 }}>
+                  <div style={{ fontSize: 18, fontWeight: 900, color: theme.primaryDark, lineHeight: 1.25, textAlign: 'center', flex: 1 }}>
                     {formatNaturalTime(tempHour, tempMinute)}
                   </div>
                   <button
                     type="button"
                     onClick={() => setTempHour((h) => (h + 1) % 24)}
                     style={{
-                      width: 40,
-                      height: 40,
+                      width: 42,
+                      height: 42,
+                      flexShrink: 0,
                       borderRadius: '50%',
                       background: theme.accentLight,
                       color: '#9d174d',
@@ -793,14 +822,14 @@ export default function HomePage() {
                     +
                   </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 14 }}>
                   {[0, 15, 30, 45].map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setTempMinute(m)}
                       style={{
-                        padding: '8px',
+                        padding: '9px 4px',
                         borderRadius: theme.radiusSm,
                         border: `2px solid ${tempMinute === m ? theme.accent : '#d1d5db'}`,
                         background: tempMinute === m ? theme.accentLight : 'transparent',
@@ -823,7 +852,7 @@ export default function HomePage() {
                     }}
                     style={{
                       flex: 1,
-                      padding: '10px',
+                      padding: '11px',
                       background: theme.primaryLight,
                       color: theme.primaryDark,
                       border: 'none',
@@ -842,7 +871,7 @@ export default function HomePage() {
                     }}
                     style={{
                       flex: 1,
-                      padding: '10px',
+                      padding: '11px',
                       background: theme.primaryLight,
                       color: theme.primaryDark,
                       border: 'none',
@@ -863,7 +892,7 @@ export default function HomePage() {
                   style={{
                     marginTop: 12,
                     width: '100%',
-                    padding: '10px',
+                    padding: '11px',
                     background: theme.accent,
                     color: 'white',
                     border: 'none',
@@ -883,33 +912,33 @@ export default function HomePage() {
               style={{
                 display: pickError[2] ? 'block' : 'none',
                 fontFamily: 'Fira Code, monospace',
-                fontSize: 10,
+                fontSize: 11,
                 color: '#dc2626',
                 background: '#fef2f2',
                 border: '1px solid #fecaca',
                 borderRadius: 6,
-                padding: '6px 10px',
-                marginTop: 8,
+                padding: '8px 10px',
+                marginTop: 10,
               }}
             >
-              {/* elige una fecha y hora para continuar 🗓️ */}
+              elige una fecha y hora para continuar 🗓️
             </div>
             <button
               type="button"
               className="btn-next"
               style={{
-                marginTop: 16,
+                marginTop: 14,
                 width: '100%',
                 background: `linear-gradient(135deg, ${theme.primary}, ${theme.primaryDark})`,
                 color: 'white',
                 border: 'none',
                 borderRadius: theme.radiusSm,
-                padding: '12px 20px',
+                padding: '14px 18px',
                 fontFamily: 'Nunito, sans-serif',
                 fontSize: 13,
                 fontWeight: 800,
                 cursor: 'pointer',
-                letterSpacing: 0.5,
+                letterSpacing: 0.4,
                 boxShadow: '0 4px 12px rgba(124,58,237,0.3)',
               }}
               onClick={pickDate}
@@ -920,12 +949,12 @@ export default function HomePage() {
         </div>
 
         <div className="step" style={{ display: currentStep === 7 ? 'block' : 'none' }} id="s7">
-          <div className="summary-header" style={{ textAlign: 'center', marginBottom: 16 }}>
-            <span className="big-cat" style={{ display: 'block', marginBottom: 10 }}>
+          <div className="summary-header" style={{ textAlign: 'center', marginBottom: 14 }}>
+            <span className="big-cat" style={{ display: 'block', marginBottom: 8 }}>
               <img
                 src={catHeaderImg}
                 alt="Gato grande"
-                style={{ display: 'block', margin: '0 auto', width: 120, height: 120, objectFit: 'contain' }}
+                style={{ display: 'block', margin: '0 auto', width: 108, height: 108, objectFit: 'contain' }}
               />
             </span>
             <h2
@@ -940,9 +969,6 @@ export default function HomePage() {
             >
               Resumen de nuestra cita
             </h2>
-            <p style={{ fontFamily: 'Fira Code, monospace', fontSize: 10, color: '#5b556b', marginTop: 4 }}>
-              {/* día y hora listos 💜 */}
-            </p>
           </div>
 
           <div
@@ -954,7 +980,7 @@ export default function HomePage() {
               overflow: 'hidden',
               border: `1px solid ${theme.border}`,
               marginBottom: 12,
-              fontSize: 11,
+              fontSize: 12,
             }}
           >
             <div
@@ -1001,21 +1027,19 @@ export default function HomePage() {
               borderRadius: theme.radius,
               background: theme.card,
               boxShadow: theme.shadow,
+              boxSizing: 'border-box',
             }}
           >
             <span style={{ display: 'block', marginBottom: 8 }}>
               <img
                 src="/memes/gatito0.png"
                 alt="Pregunta final"
-                style={{ display: 'block', margin: '0 auto', width: 80, height: 80, objectFit: 'contain' }}
+                style={{ display: 'block', margin: '0 auto', width: 76, height: 76, objectFit: 'contain' }}
               />
             </span>
-            <div className="q-text" style={{ fontSize: 18, lineHeight: 1.4, fontWeight: 800, color: '#1f1b24' }}>
+            <div className="q-text" style={{ fontSize: 18, lineHeight: 1.35, fontWeight: 800, color: '#1f1b24' }}>
               Entonces... ¿quieres tener una cita conmigo?
             </div>
-            <p style={{ fontFamily: 'Fira Code, monospace', fontSize: 9, color: '#5b556b', marginTop: 6 }}>
-              {/* solo vale decir que sí 🥺 */}
-            </p>
           </div>
 
           <button
@@ -1027,12 +1051,12 @@ export default function HomePage() {
               color: 'white',
               border: 'none',
               borderRadius: theme.radiusSm,
-              padding: '14px 20px',
+              padding: '15px 18px',
               fontFamily: 'Nunito, sans-serif',
               fontSize: 13,
               fontWeight: 800,
               cursor: 'pointer',
-              letterSpacing: 0.5,
+              letterSpacing: 0.4,
               boxShadow: '0 4px 12px rgba(236,72,153,0.3)',
               marginTop: 12,
               display: showFinale ? 'none' : 'block',
@@ -1053,41 +1077,36 @@ export default function HomePage() {
               border: '2px solid rgba(16,185,129,0.35)',
               borderRadius: theme.radius,
               marginTop: 12,
+              boxSizing: 'border-box',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <img src="/memes/gatito0.png" alt="gatito0" style={{ display: 'block', width: 50, height: 50, objectFit: 'contain' }} />
-              <img src="/memes/gatito1.png" alt="gatito1" style={{ display: 'block', width: 80, height: 80, objectFit: 'contain' }} />
-              <img src="/memes/gatito0.png" alt="gatito0" style={{ display: 'block', width: 50, height: 50, objectFit: 'contain' }} />
+              <img src="/memes/gatito0.png" alt="gatito0" style={{ display: 'block', width: 48, height: 48, objectFit: 'contain' }} />
+              <img src="/memes/gatito1.png" alt="gatito1" style={{ display: 'block', width: 76, height: 76, objectFit: 'contain' }} />
+              <img src="/memes/gatito0.png" alt="gatito0" style={{ display: 'block', width: 48, height: 48, objectFit: 'contain' }} />
             </div>
 
             <h3 style={{ fontSize: 18, fontWeight: 900, color: '#047857', marginBottom: 6 }}>
               ¡Cita confirmada!
             </h3>
-            <p style={{ fontSize: 12, color: '#065f46', fontWeight: 600, lineHeight: 1.45, marginBottom: 8 }}>
+            <p style={{ fontSize: 12, color: '#065f46', fontWeight: 600, lineHeight: 1.45 }}>
               Ya quedó apartada esa fecha; avísame si te acomoda mejor otro horario.
-            </p>
-            <p style={{ fontFamily: 'Fira Code, monospace', fontSize: 10, color: '#065f46', lineHeight: 1.5 }}>
-              {/* status: ÉXITO */}
-              <br />
-              {/* nos vemos pronto 💜 */}
             </p>
           </div>
 
-          <div style={{ display: showFinale ? 'flex' : 'none', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: showFinale ? 'flex' : 'none', gap: 8, marginTop: 12, flexDirection: 'column' }}>
             <button
               type="button"
               onClick={copyConfirmationText}
               style={{
-                flex: 1,
-                minWidth: 160,
+                width: '100%',
                 background: '#1f1b24',
                 color: 'white',
                 border: 'none',
                 borderRadius: theme.radiusSm,
-                padding: '12px 16px',
+                padding: '13px 16px',
                 fontWeight: 800,
-                fontSize: 12,
+                fontSize: 13,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -1101,15 +1120,14 @@ export default function HomePage() {
               type="button"
               onClick={downloadPDF}
               style={{
-                flex: 1,
-                minWidth: 150,
+                width: '100%',
                 background: theme.primary,
                 color: 'white',
                 border: 'none',
                 borderRadius: theme.radiusSm,
-                padding: '12px 16px',
+                padding: '13px 16px',
                 fontWeight: 800,
-                fontSize: 12,
+                fontSize: 13,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -1131,7 +1149,6 @@ export default function HomePage() {
             <div style={{ padding: '20px', textAlign: 'center' }}>
               <img src="/memes/gatito1.png" alt="gatito" style={{ width: 80, height: 'auto', margin: '0 auto 16px' }} />
               <h1 style={{ fontSize: 20, color: '#7c3aed', marginBottom: 4 }}>💜 ¡Cita Confirmada! 💜</h1>
-              <p style={{ fontSize: 10, color: '#4b5563', marginBottom: 20 }}>{/* nos vemos pronto */}</p>
             </div>
             <div style={{ padding: '0 20px 20px' }}>
               <div style={{ border: '2px solid #ede9fe', borderRadius: 12, overflow: 'hidden', marginBottom: 16 }}>
